@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Cadastro • IndieUP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>:root{--accent:#2db902}</style>
+</head>
+<body class="bg-neutral-950 text-neutral-100">
+  <main class="min-h-screen flex items-center justify-center p-6">
+    <div class="w-full max-w-md bg-neutral-900 rounded-2xl p-6 border border-neutral-800">
+      <h1 class="text-2xl font-bold mb-4">Criar sua conta</h1>
+      <form id="signupForm" class="space-y-3">
+        <input id="username" placeholder="Nome de usuário" class="w-full p-3 rounded bg-neutral-950 border border-neutral-800" required>
+        <input id="email" type="email" placeholder="E-mail" class="w-full p-3 rounded bg-neutral-950 border border-neutral-800" required>
+
+<div class="relative">
+  <input id="password" type="password" placeholder="Senha (mín. 8)"
+         class="w-full p-3 rounded bg-neutral-950 border border-neutral-800 pr-10" required>
+  <button type="button" id="togglePass"
+          class="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-200 text-sm">🔘</button>
+</div>
+
+<div class="relative">
+  <input id="confirm" type="password" placeholder="Confirmar senha"
+         class="w-full p-3 rounded bg-neutral-950 border border-neutral-800 pr-10" required>
+  <button type="button" id="toggleConfirm"
+          class="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-200 text-sm">🔘</button>
+</div>
+
+        <label class="flex items-center gap-2 text-sm text-neutral-400">
+          <input id="creator" type="checkbox" class="accent-[var(--accent)]"> Sou criador(a)
+        </label>
+        <button class="w-full p-3 rounded font-semibold" style="background:var(--accent);color:#0b0b0b">Criar conta</button>
+      </form>
+      <p id="feedback" class="text-sm mt-2"></p>
+      <div class="mt-3 text-sm">
+        Já tem conta? <a class="underline" href="login.html">Entrar</a>
+      </div>
+    </div>
+  </main>
+
+<script type="module">
+  import { checkUsername, signUp } from "./js/auth.js";
+
+  const form = document.getElementById('signupForm');
+  const username = document.getElementById('username');
+  const emailEl  = document.getElementById('email');
+  const passEl   = document.getElementById('password');
+  const confEl   = document.getElementById('confirm');
+  const creator  = document.getElementById('creator');
+  const feedback = document.getElementById('feedback');
+
+  const bindToggle = (btnId, inputEl) => {
+    document.getElementById(btnId)?.addEventListener('click', ()=>{
+      inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+    });
+  };
+  bindToggle('togglePass', passEl);
+  bindToggle('toggleConfirm', confEl);
+
+  username.addEventListener('input', async ()=>{
+    const u = username.value.trim().toLowerCase();
+    if (u.length < 3){ feedback.textContent = 'Mínimo 3 caracteres.'; feedback.style.color='#f87171'; return; }
+    const ok = await checkUsername(u);
+    feedback.textContent = ok ? '✔ Disponível' : '✖ Já está em uso';
+    feedback.style.color = ok ? '#22c55e' : '#f87171';
+  });
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const u = username.value.trim().toLowerCase();
+    const email = emailEl.value.trim();
+    const pass  = passEl.value;
+    const conf  = confEl.value;
+
+    if (pass !== conf){
+      feedback.textContent = 'As senhas não coincidem.'; feedback.style.color='#f87171'; return;
+    }
+
+    feedback.textContent = 'Criando conta...'; feedback.style.color = '#e5e7eb';
+    const { error } = await signUp({ email, password: pass, username: u, is_creator: creator?.checked });
+
+    if (error){
+      feedback.textContent = 'Erro: ' + (error.message || 'Falha ao cadastrar'); feedback.style.color='#f87171';
+      return;
+    }
+
+    feedback.style.color = '#22c55e';
+    feedback.textContent = 'Conta criada! Verifique seu e-mail para confirmar e então faça login.';
+    setTimeout(()=> location.href = 'login.html', 1200);
+  });
+</script>
+
+</body>
+</html>

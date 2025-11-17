@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Login • IndieUP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>:root{--accent:#2db902}</style>
+</head>
+<body class="bg-neutral-950 text-neutral-100">
+
+  <main class="min-h-screen flex items-center justify-center p-6">
+    <div class="w-full max-w-md bg-neutral-900 rounded-2xl p-6 border border-neutral-800">
+      <h1 class="text-2xl font-bold mb-4">Entrar na IndieUP</h1>
+      
+      <form id="loginForm" class="space-y-3">
+        <input id="email" type="text" placeholder="E-mail" 
+               class="w-full p-3 rounded bg-neutral-950 border border-neutral-800" required>
+        <input id="password" type="password" placeholder="Senha" 
+               class="w-full p-3 rounded bg-neutral-950 border border-neutral-800" required>
+        <label class="flex items-center gap-2 text-sm text-neutral-400">
+          <input id="remember" type="checkbox" class="accent-[var(--accent)]"> Lembrar de mim
+        </label>
+        <button class="w-full p-3 rounded font-semibold" 
+                style="background:var(--accent);color:#0b0b0b">Entrar</button>
+      </form>
+
+      <div class="flex items-center justify-between mt-3 text-sm">
+        <a id="forgot" class="underline cursor-pointer">Esqueci a senha</a>
+        <a href="cadastro.html" class="underline">Criar conta</a>
+      </div>
+
+      <div class="mt-4 space-y-2">
+        <button id="google" class="w-full p-3 rounded border border-neutral-700">Entrar com Google</button>
+        <button id="github" class="w-full p-3 rounded border border-neutral-700">Entrar com GitHub</button>
+      </div>
+
+      <p id="status" class="text-sm mt-3 text-neutral-300"></p>
+    </div>
+  </main>
+
+<script type="module">
+  import { signIn, signInWithProvider, resendVerification } from "./js/auth.js";
+
+  const form = document.getElementById("loginForm");
+  const status = document.getElementById("status");
+  const emailInput = document.getElementById("email");
+  const passInput  = document.getElementById("password");
+
+  function setStatus(text, color="#e5e7eb") {
+    status.textContent = text;
+    status.style.color = color;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setStatus("Entrando...");
+    try {
+      const { error, emailNotConfirmed } = await signIn(
+        emailInput.value.trim(),
+        passInput.value,
+        { remember: document.getElementById("remember")?.checked }
+      );
+
+      if (emailNotConfirmed) {
+        setStatus("E-mail não confirmado. Verifique seu e-mail (ou reenvie).", "#fbbf24");
+        showResend();
+        return;
+      }
+
+      if (error) {
+        setStatus("Erro: " + (error.message || "Falha ao entrar."), "#f87171");
+        return;
+      }
+
+      setStatus("OK! Redirecionando...");
+      location.href = "index.html";
+    } catch (err) {
+      console.error(err);
+      setStatus("Falha de rede. Confira sua conexão.", "#f87171");
+    }
+  });
+
+  document.getElementById("google")?.addEventListener("click", () => signInWithProvider("google"));
+  document.getElementById("github")?.addEventListener("click", () => signInWithProvider("github"));
+
+  function showResend() {
+    if (document.getElementById("resendLink")) return;
+    const a = document.createElement("a");
+    a.id = "resendLink";
+    a.href = "#";
+    a.className = "underline ml-1";
+    a.textContent = "Reenviar e-mail de verificação";
+    a.onclick = async (ev) => {
+      ev.preventDefault();
+      const email = emailInput.value.includes("@") ? emailInput.value.trim() : null;
+      if (!email) { setStatus("Digite o e-mail para reenviar a verificação.", "#f87171"); return; }
+      const { error } = await resendVerification(email);
+      setStatus(error ? ("Falha ao reenviar: " + error.message) : "E-mail reenviado! Confira sua caixa de entrada.", error ? "#f87171" : "#22c55e");
+    };
+    status.appendChild(a);
+  }
+</script>
+
+</body>
+</html>

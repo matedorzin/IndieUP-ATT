@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>IndieUP • Configurações</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="img/favicon.png">
+  <style>
+    :root{ --accent:#2db902; }
+    .accent { color: var(--accent); }
+    .btn { background: var(--accent); color:#0b0b0b; font-weight:600; border-radius:0.75rem; }
+    .btn-outline { border:1px solid var(--accent); color: var(--accent); border-radius:0.75rem; }
+    .section { border:1px solid rgb(38 38 38); background:#0b0b0b; border-radius:1rem; }
+    .label { font-size:.875rem; color:rgb(163 163 163); }
+    .field { background:#0a0a0a; border:1px solid rgb(64 64 64); border-radius:.75rem; padding:.65rem .8rem; width:100%; color:#e5e5e5; }
+    .switch { width:38px; height:22px; border-radius:9999px; background:#262626; position:relative; display:inline-block; vertical-align:middle; }
+    .switch::after{ content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:9999px; background:#e5e5e5; transition:.2s; }
+    .switch.on{ background:var(--accent); }
+    .switch.on::after{ transform:translateX(16px); background:#0b0b0b; }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100">
+
+<!-- HEADER PADRÃO -->
+<header class="sticky top-0 z-50 backdrop-blur bg-neutral-950/70 border-b border-neutral-800">
+  <nav class="max-w-6xl mx-auto flex items-center justify-between p-4">
+    <a href="index.html" class="text-2xl font-extrabold"><span class="accent">indie</span>UP</a>
+
+    <ul class="flex gap-6 text-sm items-center">
+      <li><a id="menuHome" href="index.html" class="hover:text-neutral-300">Início</a></li>
+      <li><a id="menuJogos" href="jogos.html" class="hover:text-neutral-300">Jogos</a></li>
+      <li><a id="menuSobre" href="sobre.html" class="hover:text-neutral-300">Sobre</a></li>
+      <li><a id="menuMyProjects" href="meus-projetos.html" class="hover:text-neutral-300">Meus Projetos</a></li>
+      <li>
+        <a href="cadastrar.html"
+           class="px-3 py-2 rounded-lg border border-[var(--accent)] text-[var(--accent)] hover:bg-neutral-900 inline-flex items-center gap-2">
+          <span>＋</span><span>Cadastrar meu Jogo</span>
+        </a>
+      </li>
+    </ul>
+
+<div class="flex items-center gap-3 whitespace-nowrap h-9">
+<button id="addCoinsBtn" type="button" title="Adicionar IndieCoins"
+        class="inline-flex items-center gap-2 h-9 pl-2 pr-3 rounded-lg border
+               border-[var(--accent)] text-[var(--accent)] hover:bg-neutral-900 transition">
+  <span aria-hidden="true" class="text-base leading-none">🪙</span>
+  <span id="coins" class="text-sm font-semibold leading-none">–</span>
+  <span aria-hidden="true" class="text-sm font-semibold leading-none">＋</span>
+</button>
+
+  <button id="bellBtn" type="button"
+          class="relative h-9 w-9 grid place-items-center rounded-full border border-neutral-700 shrink-0 hover:bg-neutral-900">
+    <span>🔔</span>
+    <span id="notifBadge"
+          class="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 grid place-items-center text-xs
+                 rounded-full bg-red-500 text-white hidden">0</span>
+  </button>
+
+  <button id="headerAvatarBtn" type="button"
+          class="h-9 w-9 rounded-full overflow-hidden border border-neutral-700 shrink-0 hover:ring-2 hover:ring-[var(--accent)]">
+    <img id="headerAvatarImg" src="img/default-avatar.png" alt="perfil"
+         class="w-full h-full object-cover">
+  </button>
+</div>
+
+  </nav>
+</header>
+
+
+<main class="max-w-6xl mx-auto px-4 py-10">
+  <h1 class="text-3xl font-extrabold mb-6">Configurações</h1>
+
+  <section class="section p-5 mb-6">
+    <h2 class="text-xl font-semibold mb-4">Perfil & Identidade</h2>
+    <div class="grid md:grid-cols-[120px_1fr] gap-5 items-start">
+      <div class="flex flex-col items-start gap-3">
+        <img id="settingsAvatar" src="img/default-avatar.png" alt="avatar" class="w-24 h-24 rounded-full object-cover border border-neutral-800">
+        <input id="avatarUpload" type="file" accept="image/*" class="hidden">
+        <button id="btnChangeAvatar" class="text-sm underline">Trocar foto</button>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label">Nome de exibição</label>
+          <input id="displayName" class="field" placeholder="Seu nome">
+        </div>
+        <div>
+          <label class="label">Username (link público)</label>
+          <input id="username" class="field" placeholder="ex: mateus_dev">
+          <p class="text-xs text-neutral-500 mt-1">A–Z, 0–9 e _ (3–20 chars). Seu handle completo aparece como <span class="accent" id="handlePreview">@user#0000</span></p>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label">Bio curta</label>
+          <textarea id="bio" class="field" rows="3" placeholder="Fale brevemente sobre você"></textarea>
+        </div>
+        <div class="sm:col-span-2">
+          <button id="saveProfile" class="px-4 py-2 btn hover:opacity-90">Salvar alterações</button>
+          <span id="saveProfileStatus" class="text-sm text-neutral-400 ml-2"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section p-5 mb-6">
+    <h2 class="text-xl font-semibold mb-4">Privacidade</h2>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="label block mb-1">Quem pode te adicionar</label>
+        <select id="whoCanAdd" class="field">
+          <option value="all">Todos</option>
+          <option value="friends_of_friends">Amigos de amigos</option>
+          <option value="no_one">Ninguém</option>
+        </select>
+      </div>
+      <div>
+        <label class="label block mb-1">Visibilidade do perfil</label>
+        <select id="profileVisibility" class="field">
+          <option value="public">Público</option>
+          <option value="friends">Somente amigos</option>
+          <option value="private">Privado</option>
+        </select>
+      </div>
+    </div>
+    <p class="text-xs text-neutral-500 mt-3">MVP: estas preferências são salvas localmente neste dispositivo por enquanto.</p>
+  </section>
+
+  <section class="section p-5 mb-6">
+    <h2 class="text-xl font-semibold mb-4">Notificações</h2>
+    <div class="grid sm:grid-cols-2 gap-5">
+      <div>
+        <div class="mb-2 font-medium">Canais</div>
+        <div class="flex items-center justify-between py-2">
+          <span>In-app (sempre ativo)</span>
+          <span class="text-xs text-neutral-500">ON</span>
+        </div>
+        <div class="flex items-center justify-between py-2">
+          <span>E-mail</span>
+          <button id="notifEmail" class="switch" type="button" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div>
+        <div class="mb-2 font-medium">Tipos</div>
+        <div class="flex items-center justify-between py-2">
+          <span>Pedidos de amizade</span>
+          <button id="notifFriends" class="switch" type="button" aria-pressed="false"></button>
+        </div>
+        <div class="flex items-center justify-between py-2">
+          <span>Convites de grupo</span>
+          <button id="notifGroups" class="switch" type="button" aria-pressed="false"></button>
+        </div>
+        <div class="flex items-center justify-between py-2">
+          <span>Comentários</span>
+          <button id="notifComments" class="switch" type="button" aria-pressed="false"></button>
+        </div>
+      </div>
+    </div>
+    <p class="text-xs text-neutral-500 mt-3">MVP: preferências salvas localmente neste dispositivo.</p>
+  </section>
+
+  <section class="section p-5 mb-6">
+    <h2 class="text-xl font-semibold mb-4">Pagamentos & IndieCoins</h2>
+    <div class="flex flex-wrap items-center gap-3 mb-4">
+      <div class="px-3 py-2 rounded-lg border border-neutral-700">Saldo: <span id="settingsCoins" class="accent font-semibold">–</span></div>
+      <button class="px-3 py-2 btn hover:opacity-90" id="openCheckoutFromSettings">Adicionar IndieCoins</button>
+    </div>
+    <div>
+      <h3 class="font-medium mb-2">Histórico (últimas 10 compras)</h3>
+      <div id="paymentsList" class="text-sm text-neutral-300 border border-neutral-800 rounded-xl overflow-hidden">
+        <div class="p-3 text-neutral-400">Carregando…</div>
+      </div>
+    </div>
+  </section>
+
+<section class="section p-5 mb-6">
+  <h2 class="text-xl font-semibold mb-4">Dados & Conta</h2>
+
+  <div class="flex flex-wrap gap-3">
+    <button id="downloadData" class="px-3 py-2 rounded border border-neutral-700 hover:bg-neutral-800 transition">
+      Baixar meus dados
+    </button>
+
+    <button id="deleteAccount" class="px-3 py-2 rounded border border-red-500 text-red-400">
+      Excluir conta
+    </button>
+
+  </div>
+
+  <p class="text-xs text-neutral-500 mt-3">
+    A exclusão de conta é permanente e remove todas as informações associadas. Faça isso apenas se tiver certeza.
+  </p>
+</section>
+
+</main>
+
+<div id="profileBackdrop" class="fixed inset-0 bg-black/50 hidden z-40 transition-opacity duration-300"></div>
+
+<aside id="profileDrawer"
+       class="fixed top-0 right-0 h-full w-[320px] max-w-[86vw]
+              bg-neutral-900 border-l border-neutral-800
+              transform translate-x-full transition-transform duration-300
+              z-50">
+  <div class="p-4 border-b border-neutral-800 flex items-center gap-3">
+    <img id="avatar" src="img/default-avatar.png" alt="avatar"
+         class="w-12 h-12 rounded-full bg-neutral-800 object-cover">
+    <div class="text-sm">
+      <div id="displayName" class="font-semibold">Usuário</div>
+      <div id="handle" class="text-neutral-400">@user#0000</div>
+    </div>
+    <input id="avatarFile" type="file" accept="image/*" class="hidden">
+    <button id="changeAvatar" class="ml-auto text-xs underline">Trocar foto</button>
+  </div>
+
+  <nav class="p-2 text-sm">
+    <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="projects">Meus Projetos</button>
+    <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="favorites">Favoritos</button>
+    <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="profile">Perfil</button>
+    <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="groups">Grupos</button>
+    <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="settings">Configurações</button>
+    <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="help">Ajuda</button>
+    <button id="signOut" class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800 text-red-400">Sign out</button>
+  </nav>
+
+  <div id="drawerContent" class="p-4 text-sm border-t border-neutral-800 h-[55%] overflow-y-auto"></div>
+</aside>
+
+<div id="checkoutModal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/60"></div>
+  <div class="relative mx-auto mt-16 w-full max-w-2xl rounded-2xl border border-neutral-800 bg-neutral-900 p-6">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-xl font-semibold">Comprar IndieCoins</h2>
+      <button id="closeCheckout" class="text-neutral-400 hover:text-neutral-200">✕</button>
+    </div>
+    <p class="text-sm text-neutral-400 mb-4">Escolha um pacote. (Pagamento simulado por enquanto — Stripe entra depois)</p>
+    <div id="packsGrid" class="grid sm:grid-cols-3 gap-3"></div>
+    <div class="mt-5 flex justify-end gap-3">
+      <button id="cancelCheckout" class="px-3 py-2 rounded border border-neutral-700">Cancelar</button>
+      <button id="confirmCheckout"
+              class="px-4 py-2 rounded font-semibold"
+              style="background:var(--accent);color:#0b0b0b"
+              disabled>Continuar</button>
+    </div>
+  </div>
+</div>
+<footer class="border-t border-neutral-800 mt-16">
+  <div class="max-w-6xl mx-auto p-6 text-sm text-neutral-400">
+    © <span id="year"></span> IndieUP — Todos os direitos reservados.
+  </div>
+</footer>
+<!-- SCRIPTS GLOBAIS  -->
+<script type="module">
+  import { setupAuthHeader, sb } from "./js/auth.js";
+  import "./js/app.js";
+  import "./js/profile.js"; 
+  setupAuthHeader();
+
+  const path = location.pathname.split("/").pop();
+  document.querySelectorAll('nav a').forEach(a=>{
+    const isActive = a.getAttribute('href') === path;
+    if (isActive) a.classList.add('text-[var(--accent)]');
+  });
+
+  const bindSwitch = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return { get:()=>false, set:()=>{} };
+    const set = (on) => { el.classList.toggle('on', !!on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+    const get = () => el.classList.contains('on');
+    el.addEventListener('click', ()=> set(!get()));
+    return { get, set };
+  };
+
+  const displayInput = document.getElementById('displayName');
+  const usernameInput = document.getElementById('username');
+  const bioInput      = document.getElementById('bio');
+  const handlePrev    = document.getElementById('handlePreview');
+  const settingsAvatar= document.getElementById('settingsAvatar');
+
+  async function loadProfileForm() {
+    const { data: s } = await sb.auth.getSession();
+    const uid = s?.session?.user?.id;
+    if (!uid) return;
+
+    const { data, error } = await sb
+      .from('profiles')
+      .select('username, display_name, avatar_url, discriminator, bio')
+      .eq('id', uid)
+      .maybeSingle();
+
+    if (error) console.warn(error);
+
+    displayInput.value = data?.display_name ?? '';
+    usernameInput.value= data?.username ?? '';
+    bioInput.value     = data?.bio ?? '';
+    handlePrev.textContent = `${data?.username ?? 'user'}#${data?.discriminator ?? '0000'}`;
+    settingsAvatar.src = data?.avatar_url || 'img/default-avatar.png';
+  }
+
+  document.getElementById('saveProfile')?.addEventListener('click', async ()=>{
+    const status = document.getElementById('saveProfileStatus');
+    status.textContent = 'Salvando...';
+
+    const username = usernameInput.value.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/i.test(username)) {
+      status.textContent = 'Username inválido.';
+      status.style.color = '#f87171';
+      return;
+    }
+
+    const { data: s } = await sb.auth.getSession();
+    const uid = s?.session?.user?.id;
+    if (!uid){ status.textContent = 'Faça login.'; return; }
+
+    let update = {
+      display_name: displayInput.value.trim(),
+      username,
+      bio: bioInput.value.trim(),
+    };
+
+    let { error } = await sb.from('profiles').update(update).eq('id', uid);
+
+    if (error && /column .*bio.* does not exist/i.test(error.message || '')) {
+      delete update.bio;
+      ({ error } = await sb.from('profiles').update(update).eq('id', uid));
+    }
+
+    if (error) {
+      status.textContent = 'Erro: ' + error.message;
+      status.style.color = '#f87171';
+    } else {
+      status.textContent = 'Salvo!';
+      status.style.color = '#22c55e';
+      handlePrev.textContent = `${username}#${handlePrev.textContent.split('#')[1] ?? '0000'}`;
+    }
+  });
+
+  document.getElementById('btnChangeAvatar')?.addEventListener('click', ()=>{
+    document.getElementById('avatarUpload').click();
+  });
+  document.getElementById('avatarUpload')?.addEventListener('change', async (e)=>{
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const { data: s } = await sb.auth.getSession();
+    const uid = s?.session?.user?.id;
+    if (!uid) return;
+
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const path = `avatars/${uid}-${Date.now()}.${ext}`;
+    const up = await sb.storage.from('avatars').upload(path, file, { upsert: true });
+    if (up.error) { alert('Falha no upload de avatar.'); return; }
+
+    const pub = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+    await sb.from('profiles').update({ avatar_url: pub }).eq('id', uid);
+    settingsAvatar.src = pub;
+
+    const headerImg = document.getElementById('headerAvatarImg');
+    if (headerImg) headerImg.src = pub;
+  });
+
+  const LS_KEY = 'indieup_prefs_v1';
+  const whoCanAddSel = document.getElementById('whoCanAdd');
+  const visibilitySel= document.getElementById('profileVisibility');
+  const swEmail      = bindSwitch('notifEmail');
+  const swFriends    = bindSwitch('notifFriends');
+  const swGroups     = bindSwitch('notifGroups');
+  const swComments   = bindSwitch('notifComments');
+
+  function loadLocalPrefs(){
+    try {
+      const p = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+      whoCanAddSel.value = p.whoCanAdd || 'all';
+      profileVisibility.value = p.profileVisibility || 'public';
+      swEmail.set(!!p.notifEmail);
+      swFriends.set(!!p.notifFriends);
+      swGroups.set(!!p.notifGroups);
+      swComments.set(!!p.notifComments);
+    } catch {}
+  }
+  function saveLocalPrefs(){
+    const p = {
+      whoCanAdd: whoCanAddSel.value,
+      profileVisibility: profileVisibility.value,
+      notifEmail: swEmail.get(),
+      notifFriends: swFriends.get(),
+      notifGroups: swGroups.get(),
+      notifComments: swComments.get(),
+    };
+    localStorage.setItem(LS_KEY, JSON.stringify(p));
+  }
+  whoCanAddSel.addEventListener('change', saveLocalPrefs);
+  profileVisibility.addEventListener('change', saveLocalPrefs);
+  ['notifEmail','notifFriends','notifGroups','notifComments'].forEach(id=>{
+    document.getElementById(id)?.addEventListener('click', saveLocalPrefs);
+  });
+
+  async function loadCoins() {
+    const { data, error } = await sb.from('v_my_balance').select('*').maybeSingle();
+    const c = data?.credits ?? 0;
+    document.getElementById('coins').textContent = c > 0 ? c : '–';
+    document.getElementById('settingsCoins').textContent = c > 0 ? c : '–';
+    if (error) console.warn(error);
+  }
+  async function loadPayments(){
+    const list = document.getElementById('paymentsList');
+    const { data: s } = await sb.auth.getSession();
+    const uid = s?.session?.user?.id;
+    if (!uid){ list.innerHTML = '<div class="p-3 text-neutral-400">Faça login.</div>'; return; }
+
+    const { data, error } = await sb
+      .from('payments')
+      .select('amount_cents,status,created_at,provider')
+      .eq('user_id', uid)
+      .order('created_at', { ascending:false })
+      .limit(10);
+    if (error){ list.innerHTML = '<div class="p-3 text-red-400">Erro ao carregar.</div>'; return; }
+
+    if (!data?.length){ list.innerHTML = '<div class="p-3 text-neutral-400">Sem compras ainda.</div>'; return; }
+
+    const fmt = (cents)=> (cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    list.innerHTML = data.map(p=>`
+      <div class="p-3 border-b border-neutral-800 flex items-center justify-between">
+        <div class="text-neutral-300">${fmt(p.amount_cents)} <span class="text-neutral-500 text-xs">(${p.provider})</span></div>
+        <div class="text-xs text-neutral-400">${new Date(p.created_at).toLocaleString('pt-BR')}</div>
+        <div class="text-xs ${p.status==='paid'?'text-green-400':'text-neutral-400'}">${p.status}</div>
+      </div>
+    `).join('');
+  }
+  document.getElementById('openCheckoutFromSettings')?.addEventListener('click', ()=>{
+    document.getElementById('addCoinsBtn')?.click();
+  });
+
+  document.getElementById('downloadData')?.addEventListener('click', ()=>{
+    alert('Em breve: exportar dados do perfil, jogos e atividades.');
+  });
+  await loadProfileForm();
+  await loadCoins();
+  await loadPayments();
+  loadLocalPrefs();
+
+</script>
+<!-- SCRIPTS GLOBAIS -->
+<script type="module" src="./js/app.js"></script>
+<script type="module" src="./js/profile.js"></script>
+<script type="module" src="./js/settings.js"></script>
+
+</body>
+</html>

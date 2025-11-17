@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IndieUP • Editar jogo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="img/favicon.png">
+  <style>
+    :root {
+      --accent: #2db902;
+    }
+
+    .accent {
+      color: var(--accent);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #0b0b0b;
+      font-weight: 600;
+      border-radius: 0.75rem;
+    }
+
+    .btn-outline {
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 0.75rem;
+    }
+
+    .genre-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.35rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid #404040;
+      background: #050505;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.75rem;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+
+    .genre-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .genre-pill.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+    }
+
+    .genre-pill input {
+      display: none;
+    }
+  </style>
+
+</head>
+
+<body class="bg-neutral-950 text-neutral-100">
+
+  <header class="sticky top-0 z-50 backdrop-blur bg-neutral-950/70 border-b border-neutral-800">
+    <nav class="max-w-6xl mx-auto flex items-center justify-between p-4">
+      <a href="index.html" class="text-2xl font-extrabold"><span class="accent">indie</span>UP</a>
+
+      <ul class="flex gap-6 text-sm items-center">
+        <li><a id="menuHome" href="index.html" class="hover:text-neutral-300">Início</a></li>
+        <li><a id="menuJogos" href="jogos.html" class="hover:text-neutral-300">Jogos</a></li>
+        <li><a id="menuSobre" href="sobre.html" class="hover:text-neutral-300">Sobre</a></li>
+        <li><a id="menuMyProjects" href="meus-projetos.html" class="hover:text-neutral-300">Meus Projetos</a></li>
+        <li>
+          <a href="cadastrar.html"
+            class="px-3 py-2 rounded-lg border border-[var(--accent)] text-[var(--accent)] hover:bg-neutral-900 inline-flex items-center gap-2">
+            <span>＋</span><span>Cadastrar meu Jogo</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="flex items-center gap-3 whitespace-nowrap h-9">
+        <button id="addCoinsBtn" type="button" title="Adicionar IndieCoins" class="inline-flex items-center gap-2 h-9 pl-2 pr-3 rounded-lg border
+               border-[var(--accent)] text-[var(--accent)] hover:bg-neutral-900 transition">
+          <span aria-hidden="true" class="text-base leading-none">🪙</span>
+          <span id="coins" class="text-sm font-semibold leading-none">–</span>
+          <span aria-hidden="true" class="text-sm font-semibold leading-none">＋</span>
+        </button>
+
+        <button id="bellBtn" type="button"
+          class="relative h-9 w-9 grid place-items-center rounded-full border border-neutral-700 shrink-0 hover:bg-neutral-900">
+          <span>🔔</span>
+          <span id="notifBadge" class="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 grid place-items-center text-xs
+                 rounded-full bg-red-500 text-white hidden">0</span>
+        </button>
+
+        <button id="headerAvatarBtn" type="button"
+          class="h-9 w-9 rounded-full overflow-hidden border border-neutral-700 shrink-0 hover:ring-2 hover:ring-[var(--accent)]">
+          <img id="headerAvatarImg" src="img/default-avatar.png" alt="perfil" class="w-full h-full object-cover">
+        </button>
+      </div>
+
+    </nav>
+  </header>
+
+  <div id="profileBackdrop" class="fixed inset-0 bg-black/50 hidden z-40 transition-opacity duration-300"></div>
+  <aside id="profileDrawer" class="fixed top-0 right-0 h-full w-[320px] max-w-[86vw]
+              bg-neutral-900 border-l border-neutral-800
+              transform translate-x-full transition-transform duration-300
+              z-50">
+    <div class="p-4 border-b border-neutral-800 flex items-center gap-3">
+      <img id="avatar" src="img/default-avatar.png" alt="avatar"
+        class="w-12 h-12 rounded-full bg-neutral-800 object-cover">
+      <div class="text-sm">
+        <div id="displayName" class="font-semibold">Usuário</div>
+        <div id="handle" class="text-neutral-400">user#0000</div>
+      </div>
+      <input id="avatarFile" type="file" accept="image/*" class="hidden">
+      <button id="changeAvatar" class="ml-auto text-xs underline">Trocar foto</button>
+    </div>
+
+    <nav class="p-2 text-sm">
+      <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="projects">Meus Projetos</button>
+      <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="favorites">Favoritos</button>
+      <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="profile">Perfil</button>
+      <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="groups">Grupos</button>
+      <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="settings">Configurações</button>
+      <button class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800" data-tab="help">Ajuda</button>
+      <button id="signOut" class="w-full text-left px-3 py-2 rounded hover:bg-neutral-800 text-red-400">Sign
+        out</button>
+    </nav>
+
+    <div id="drawerContent" class="p-4 text-sm border-t border-neutral-800 h-[55%] overflow-y-auto"></div>
+  </aside>
+
+  <main class="max-w-5xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-bold mb-2">Editar jogo</h1>
+    <p class="text-sm text-neutral-400 mb-8" id="editSubtitle">
+      Carregando informações do jogo...
+    </p>
+
+    <form id="editForm" class="space-y-8 hidden">
+      <section class="p-5 rounded-2xl bg-neutral-900 border border-neutral-800 space-y-4">
+        <div>
+          <label class="block text-sm mb-1">Título do jogo <span class="text-red-400">*</span></label>
+          <input id="title" type="text" required
+            class="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-sm focus:outline-none focus:border-[var(--accent)]">
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Estúdio / criador</label>
+          <input id="studio" type="text"
+            class="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-sm focus:outline-none focus:border-[var(--accent)]">
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Resumo curto</label>
+          <textarea id="shortDescription" rows="2"
+            class="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-sm focus:outline-none focus:border-[var(--accent)]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Descrição detalhada</label>
+          <textarea id="description" rows="5"
+            class="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-sm focus:outline-none focus:border-[var(--accent)]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Link principal (site, itch, Steam, etc.)</label>
+          <input id="siteUrl" type="url"
+            class="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-sm focus:outline-none focus:border-[var(--accent)]">
+        </div>
+      </section>
+
+      <section class="p-5 rounded-2xl bg-neutral-900 border border-neutral-800 space-y-4">
+        <div>
+          <h2 class="text-lg font-semibold mb-1">Banner</h2>
+          <div class="flex gap-4 items-center">
+            <div
+              class="w-40 h-24 rounded-xl bg-neutral-800 overflow-hidden border border-neutral-700 flex items-center justify-center">
+              <img id="coverPreview" src="" alt="" class="w-full h-full object-cover hidden">
+              <span id="coverPlaceholder" class="text-xs text-neutral-400 px-2 text-center">
+                Sem capa
+              </span>
+            </div>
+            <div class="flex-1 text-xs text-neutral-400">
+              <p>Você pode enviar uma nova imagem. Se não enviar nada, manteremos a atual.</p>
+              <input id="coverFile" type="file" accept="image/*" class="mt-2 block w-full text-sm text-neutral-300 file:mr-3 file:px-3 file:py-2
+                          file:rounded-lg file:border-0 file:bg-[var(--accent)] file:text-black
+                          file:text-sm hover:file:opacity-90">
+            </div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4 text-sm">
+          <div>
+            <label class="block text-sm mb-1">Link de trailer (YouTube opcional)</label>
+            <input id="trailerUrl" type="url"
+              class="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-sm focus:outline-none focus:border-[var(--accent)]"
+              placeholder="https://www.youtube.com/watch?v=... (opcional)">
+          </div>
+          <div>
+            <label class="block text-sm mb-1">Discord (opcional)</label>
+            <input id="discordUrl" type="url"
+              class="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-sm focus:outline-none focus:border-[var(--accent)]"
+              placeholder="https://discord.gg/...">
+          </div>
+          <div>
+            <label class="block text-sm mb-1">X (opcional)</label>
+            <input id="twitterUrl" type="url"
+              class="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-sm focus:outline-none focus:border-[var(--accent)]"
+              placeholder="https://twitter.com/...">
+          </div>
+          <div>
+            <label class="block text-sm mb-1">Steam (opcional)</label>
+            <input id="steamUrl" type="url"
+              class="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-sm focus:outline-none focus:border-[var(--accent)]"
+              placeholder="https://store.steampowered.com/app/...">
+          </div>
+          <div>
+            <label class="block text-sm mb-1">itch.io (opcional)</label>
+            <input id="itchioUrl" type="url"
+              class="w-full rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-sm focus:outline-none focus:border-[var(--accent)]"
+              placeholder="https://meu-jogo.itch.io/...">
+          </div>
+        </div>
+      </section>
+
+      <section class="p-5 rounded-2xl bg-neutral-900 border border-neutral-800 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-semibold">Gêneros <span class="text-xs text-neutral-400">(até 6)</span></h2>
+          <span id="genresCount" class="text-xs text-neutral-500">0 / 6 selecionados</span>
+        </div>
+
+        <div id="genresGrid" class="space-y-4 text-xs">
+          <!-- Ação -->
+          <div>
+            <p class="mb-1 font-semibold text-neutral-200">Ação</p>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="genre-pill">
+                <input type="checkbox" class="hidden genre-check" value="Ação">
+                <span>Ação</span>
+              </label>
+              <label class="genre-pill">
+                <input type="checkbox" class="hidden genre-check" value="Aventura de Ação">
+                <span>Aventura de Ação</span>
+              </label>
+              <label class="genre-pill">
+                <input type="checkbox" class="hidden genre-check" value="Hack and Slash">
+                <span>Hack and Slash</span>
+              </label>
+              <label class="genre-pill">
+                <input type="checkbox" class="hidden genre-check" value="Plataforma">
+                <span>Plataforma</span>
+              </label>
+              <label class="genre-pill">
+                <input type="checkbox" class="hidden genre-check" value="Metroidvania">
+                <span>Metroidvania</span>
+              </label>
+              <label class="genre-pill">
+                <input type="checkbox" class="hidden genre-check" value="Luta">
+                <span>Luta</span>
+              </label>
+              <label class="genre-pill">
+                <input type="checkbox" class="hidden genre-check" value="Tiro (Shooter)">
+                <span>Tiro (Shooter)</span>
+              </label>
+              <label class="genre-pill">
+                <input type="checkbox" class="hidden genre-check" value="Top-Down Shooter">
+                <span>Top-Down Shooter</span>
+              </label>
+              <label class="genre-pill">
+                <input type="checkbox" class="hidden genre-check" value="Bullet Hell">
+                <span>Bullet Hell</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Aventura / Narrativa -->
+          <div>
+            <p class="mb-1 font-semibold text-neutral-200">Aventura / Narrativa</p>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Aventura"><span>Aventura</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Point & Click"><span>Point &amp; Click</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Visual Novel"><span>Visual Novel</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Narrativo"><span>Narrativo</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Walking Simulator"><span>Walking Simulator</span></label>
+            </div>
+          </div>
+
+          <!-- RPG -->
+          <div>
+            <p class="mb-1 font-semibold text-neutral-200">RPG</p>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="RPG"><span>RPG</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Action RPG"><span>Action RPG</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="JRPG"><span>JRPG</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Roguelike / Roguelite"><span>Roguelike / Roguelite</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Souls-like"><span>Souls-like</span></label>
+            </div>
+          </div>
+
+          <!-- Terror -->
+          <div>
+            <p class="mb-1 font-semibold text-neutral-200">Terror</p>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Terror"><span>Terror</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Psicológico"><span>Psicológico</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Survival Horror"><span>Sobrevivência / Survival Horror</span></label>
+            </div>
+          </div>
+
+          <!-- Casual / Família -->
+          <div>
+            <p class="mb-1 font-semibold text-neutral-200">Casual / Família</p>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Casual"><span>Casual</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Puzzle"><span>Puzzle</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Educacional"><span>Educacional</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check" value="Party Game"><span>Party
+                  Game</span></label>
+            </div>
+          </div>
+
+          <!-- Simulação -->
+          <div>
+            <p class="mb-1 font-semibold text-neutral-200">Simulação</p>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Simulador"><span>Simulador</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check" value="Life Sim"><span>Vida
+                  (Life Sim)</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Construção"><span>Construção / Building</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Farming"><span>Agricultura / Farming</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Tycoon / Gestão"><span>Tycoon / Gestão</span></label>
+            </div>
+          </div>
+
+          <!-- Estratégia -->
+          <div>
+            <p class="mb-1 font-semibold text-neutral-200">Estratégia</p>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Estratégia"><span>Estratégia</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="RTS"><span>RTS</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Tower Defense"><span>Tower Defense</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Tático por Turnos"><span>Tático por Turnos</span></label>
+            </div>
+          </div>
+
+          <!-- Esporte / Corrida -->
+          <div>
+            <p class="mb-1 font-semibold text-neutral-200">Esporte / Corrida</p>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Corrida"><span>Corrida</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Esportes"><span>Esportes</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Pilotagem"><span>Militação / Pilotagem</span></label>
+            </div>
+          </div>
+
+          <!-- Multiplayer -->
+          <div>
+            <p class="mb-1 font-semibold text-neutral-200">Multiplayer</p>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Co-op"><span>Co-op</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Multiplayer Online"><span>Multiplayer Online</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="Battle Arena"><span>Battle Arena</span></label>
+              <label class="genre-pill"><input type="checkbox" class="hidden genre-check"
+                  value="MMO"><span>MMO</span></label>
+            </div>
+          </div>
+        </div>
+
+        </div>
+
+        <p id="genresError" class="text-xs text-red-400 mt-1 hidden">
+          Selecione no máximo 6 gêneros.
+        </p>
+      </section>
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-3">
+          <button id="saveGame" type="submit" class="px-4 py-2 btn hover:opacity-90">
+            Salvar alterações
+          </button>
+
+
+          <button id="resetForm" type="button"
+            class="px-4 py-2 rounded-lg border border-neutral-700 text-sm hover:bg-neutral-900">
+            Descartar mudanças
+          </button>
+        </div>
+
+        <button id="deleteGameBtn" type="button"
+          class="px-3 py-2 rounded-lg border border-red-500 text-red-400 text-sm hover:bg-red-500/10">
+          Excluir projeto
+        </button>
+
+
+
+        <div id="formStatus" class="text-xs text-neutral-400 mt-2"></div>
+    </form>
+  </main>
+
+  <footer class="border-t border-neutral-800 mt-16">
+    <div class="max-w-6xl mx-auto p-6 text-sm text-neutral-400">
+      © <span id="year"></span> IndieUP — Todos os direitos reservados.
+    </div>
+  </footer>
+
+  <script type="module">
+    import { sb, setupAuthHeader } from "./js/auth.js";
+    import "./js/app.js";
+    import "./js/profile.js";
+
+    setupAuthHeader();
+    document.getElementById("year")?.append(new Date().getFullYear());
+
+    document.querySelectorAll("nav a").forEach(a => {
+      if (a.getAttribute("href") === "jogos.html") {
+        a.classList.add("text-[var(--accent)]");
+      }
+    });
+
+    const params = new URLSearchParams(location.search);
+    const gameId = params.get("id");
+
+    const subtitle = document.getElementById("editSubtitle");
+    const formEl = document.getElementById("editForm");
+    const statusEl = document.getElementById("formStatus");
+
+    const coverFileInput = document.getElementById("coverFile");
+    const coverPreview = document.getElementById("coverPreview");
+    const coverPlaceholder = document.getElementById("coverPlaceholder");
+
+    const resetBtn = document.getElementById("resetForm");
+    const deleteBtn = document.getElementById("deleteGameBtn");
+
+    const MAX_GENRES = 6;
+    const genresCount = document.getElementById("genresCount");
+    const genresError = document.getElementById("genresError");
+    const genreBoxes = [];
+    let currentGame = null;
+
+    function setStatus(msg, isError = false) {
+      if (!statusEl) return;
+      statusEl.textContent = msg || "";
+      statusEl.classList.toggle("text-red-400", !!isError);
+      statusEl.classList.toggle("text-green-400", !isError && !!msg);
+    }
+
+    function updateGenresCount() {
+      const selected = genreBoxes.filter(cb => cb.checked).length;
+      if (genresCount) {
+        genresCount.textContent = `${selected} / ${MAX_GENRES} selecionados`;
+      }
+      if (genresError) {
+        genresError.classList.toggle("hidden", selected <= MAX_GENRES);
+      }
+    }
+
+    function initGenrePills() {
+      const boxes = Array.from(document.querySelectorAll(".genre-check"));
+      genreBoxes.splice(0, genreBoxes.length, ...boxes);
+
+      boxes.forEach(box => {
+        const pill = box.closest(".genre-pill");
+        if (!pill) return;
+
+        pill.addEventListener("click", (e) => {
+          e.preventDefault();
+
+          box.checked = !box.checked;
+
+          const selected = genreBoxes.filter(cb => cb.checked).length;
+          if (selected > MAX_GENRES) {
+            box.checked = !box.checked;
+            if (genresError) {
+              genresError.textContent = "Selecione no máximo 6 gêneros.";
+              genresError.classList.remove("hidden");
+            }
+          } else {
+            genresError?.classList.add("hidden");
+          }
+
+          pill.classList.toggle("selected", box.checked);
+          updateGenresCount();
+        });
+      });
+
+      updateGenresCount();
+    }
+
+    function applyGameGenres(genresArr) {
+      const set = new Set(genresArr || []);
+      genreBoxes.forEach(cb => {
+        const pill = cb.closest(".genre-pill");
+        if (!pill) return;
+        cb.checked = set.has(cb.value);
+        pill.classList.toggle("selected", cb.checked);
+      });
+      updateGenresCount();
+    }
+
+    coverFileInput?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !coverPreview || !coverPlaceholder) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        coverPreview.src = reader.result;
+        coverPreview.classList.remove("hidden");
+        coverPlaceholder.classList.add("hidden");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function loadGame() {
+      if (!gameId) {
+        subtitle.textContent = "ID do jogo não informado.";
+        return;
+      }
+
+      subtitle.textContent = "Carregando informações do jogo...";
+      setStatus("");
+
+      const { data: sess } = await sb.auth.getSession();
+      const uid = sess?.session?.user?.id;
+      if (!uid) {
+        subtitle.textContent = "Faça login para editar um jogo.";
+        return;
+      }
+
+      const { data: game, error } = await sb
+        .from("games")
+        .select("*")
+        .eq("id", gameId)
+        .maybeSingle();
+
+      if (error || !game) {
+        console.error(error);
+        subtitle.textContent = "Jogo não encontrado.";
+        return;
+      }
+
+      if (game.user_id !== uid) {
+        subtitle.textContent = "Você não é o dono deste jogo.";
+        return;
+      }
+
+      currentGame = game;
+
+      formEl.classList.remove("hidden");
+      subtitle.textContent = "Edite os dados do seu jogo.";
+
+      document.getElementById("title").value = game.title || "";
+      document.getElementById("studio").value = game.studio || "";
+      document.getElementById("shortDescription").value = game.short_description || "";
+      document.getElementById("description").value = game.description || "";
+      document.getElementById("siteUrl").value = game.site_url || "";
+      document.getElementById("trailerUrl").value = game.trailer_url || "";
+      document.getElementById("discordUrl").value = game.discord_url || "";
+      document.getElementById("twitterUrl").value = game.twitter_url || "";
+      document.getElementById("steamUrl").value = game.steam_url || "";
+      document.getElementById("itchioUrl").value = game.itchio_url || "";
+
+      if (game.cover_url && coverPreview && coverPlaceholder) {
+        coverPreview.src = game.cover_url;
+        coverPreview.classList.remove("hidden");
+        coverPlaceholder.classList.add("hidden");
+      }
+
+      applyGameGenres(game.genres || []);
+    }
+
+    formEl?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentGame) return;
+
+      setStatus("Salvando alterações...");
+
+      const { data: sess } = await sb.auth.getSession();
+      const uid = sess?.session?.user?.id;
+      if (!uid) {
+        setStatus("Sessão expirada. Faça login novamente.", true);
+        return;
+      }
+
+      const genres = genreBoxes.filter(cb => cb.checked).map(cb => cb.value);
+      if (!genres.length) {
+        if (genresError) {
+          genresError.textContent = "Selecione pelo menos 1 gênero.";
+          genresError.classList.remove("hidden");
+        }
+        setStatus("");
+        return;
+      }
+
+      if (genres.length > MAX_GENRES) {
+        if (genresError) {
+          genresError.textContent = "Selecione no máximo 6 gêneros.";
+          genresError.classList.remove("hidden");
+        }
+        setStatus("");
+        return;
+      }
+
+      const title = document.getElementById("title").value.trim();
+      const studio = document.getElementById("studio").value.trim() || null;
+      const shortDescription = document.getElementById("shortDescription").value.trim() || null;
+      const description = document.getElementById("description").value.trim() || null;
+      const siteUrl = document.getElementById("siteUrl").value.trim() || null;
+      const trailerUrl = document.getElementById("trailerUrl").value.trim() || null;
+      const discordUrl = document.getElementById("discordUrl").value.trim() || null;
+      const twitterUrl = document.getElementById("twitterUrl").value.trim() || null;
+      const steamUrl = document.getElementById("steamUrl").value.trim() || null;
+      const itchioUrl = document.getElementById("itchioUrl").value.trim() || null;
+
+      const file = coverFileInput?.files?.[0];
+      let cover_url = undefined; 
+      if (file) {
+        const path = `${uid}/${Date.now()}_${file.name}`;
+        const up = await sb.storage.from("covers").upload(path, file, { upsert: true });
+        if (up.error) {
+          console.error(up.error);
+          setStatus("Erro ao enviar banner.", true);
+          return;
+        }
+        const pub = sb.storage.from("covers").getPublicUrl(path);
+        cover_url = pub.data.publicUrl;
+      }
+
+      const update = {
+        title,
+        studio,
+        short_description: shortDescription,
+        description,
+        site_url: siteUrl,
+        trailer_url: trailerUrl,
+        discord_url: discordUrl,
+        twitter_url: twitterUrl,
+        steam_url: steamUrl,
+        itchio_url: itchioUrl,
+        genres
+      };
+      if (cover_url !== undefined) update.cover_url = cover_url;
+
+      const { error } = await sb
+        .from("games")
+        .update(update)
+        .eq("id", gameId)
+        .eq("user_id", uid);
+
+      if (error) {
+        console.error(error);
+        setStatus("Erro ao salvar: " + error.message, true);
+        return;
+      }
+
+      setStatus("Salvo com sucesso! Voltando para a página do jogo...");
+      setTimeout(() => {
+        location.href = `jogo.html?id=${gameId}`;
+      }, 800);
+    });
+
+    resetBtn?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (!currentGame) return;
+      await loadGame();
+      setStatus("Mudanças descartadas.");
+    });
+
+    deleteBtn?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (!currentGame) {
+        setStatus("Jogo não carregado.", true);
+        return;
+      }
+
+      const { data: sess } = await sb.auth.getSession();
+      const uid = sess?.session?.user?.id;
+      if (!uid || currentGame.user_id !== uid) {
+        setStatus("Você não é o dono deste jogo.", true);
+        return;
+      }
+
+      const first = confirm("Tem certeza que deseja excluir este projeto?");
+      if (!first) return;
+
+      const second = prompt(
+        'Digite DELETAR para apagar o projeto para sempre de toda existência (sim, ele some mesmo).'
+      );
+      if (second !== "DELETAR") {
+        setStatus("Texto incorreto. Nada foi apagado.", true);
+        return;
+      }
+
+      setStatus("Removendo jogo...");
+
+      const { error } = await sb
+        .from("games")
+        .delete()
+        .eq("id", currentGame.id)
+        .eq("user_id", uid);
+
+      if (error) {
+        console.error(error);
+        setStatus("Erro ao excluir projeto: " + error.message, true);
+        return;
+      }
+
+      setStatus("Projeto excluído com sucesso!");
+      setTimeout(() => {
+        location.href = "meus-projetos.html";
+      }, 900);
+    });
+
+    if (!gameId) {
+      subtitle.textContent = "ID do jogo não informado.";
+    } else {
+      initGenrePills();
+      await loadGame();
+    }
+  </script>
+
+
+</body>
+
+</html>
